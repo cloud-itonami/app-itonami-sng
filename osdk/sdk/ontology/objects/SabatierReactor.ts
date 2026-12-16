@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MethanationBatch } from './MethanationBatch.js';
-import type { EnergySubstrateGate } from './EnergySubstrateGate.js';
+import type { GovernorDirective } from './GovernorDirective.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +20,48 @@ import type {
 
 export namespace SabatierReactor {
   export type PropertyKeys =
-    | 'catalystType'
+    | 'canonicalTargetId'
+    | 'catalystMassKg'
+    | 'commissionedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'lastCalibrationAt'
-    | 'operatingHours'
+    | 'isCommissioned'
+    | 'ontologyVerificationState'
+    | 'operatingTemperatureCelsius'
     | 'reactorDesignation'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reactor: $SingleLinkAccessor<MethanationBatch>;
-    readonly reactors: EnergySubstrateGate.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly directingDirective: $SingleLinkAccessor<GovernorDirective>;
+    readonly processedBatches: MethanationBatch.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CatalystType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly catalystType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalystMassKg'
+     */
+    readonly catalystMassKg: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CommissionedAt'
+     */
+    readonly commissionedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +95,33 @@ export namespace SabatierReactor {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'IsCommissioned'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly isCommissioned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCalibrationAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastCalibrationAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperatingHours'
+     *   display name: 'OperatingTemperatureCelsius'
      */
-    readonly operatingHours: $PropType['integer'] | undefined;
+    readonly operatingTemperatureCelsius: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ReactorDesignation'
      */
     readonly reactorDesignation: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +164,8 @@ export interface SabatierReactor extends $ObjectTypeDefinition {
     strictProps: SabatierReactor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SabatierReactor';
-    description: 'A physical Ni/γ-Al₂O₃ catalytic reactor unit used for Sabatier methanation, tracked as a managed asset within the SNG organism.';
-    displayName: 'Sabatier Reactor Unit';
+    description: 'Ni/γ-Al₂O₃ catalytic reactor unit operating at 250–400 °C for CO₂ methanation.';
+    displayName: 'Sabatier Reactor';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +173,16 @@ export interface SabatierReactor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reactor: $ObjectMetadata.Link<MethanationBatch, false>;
-      reactors: $ObjectMetadata.Link<EnergySubstrateGate, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      directingDirective: $ObjectMetadata.Link<GovernorDirective, false>;
+      processedBatches: $ObjectMetadata.Link<MethanationBatch, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +191,21 @@ export interface SabatierReactor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CatalystType'
+       *   display name: 'CanonicalTargetId'
        */
-      catalystType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalystMassKg'
+       */
+      catalystMassKg: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CommissionedAt'
+       */
+      commissionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +239,33 @@ export interface SabatierReactor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'IsCommissioned'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCommissioned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCalibrationAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastCalibrationAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatingHours'
+       *   display name: 'OperatingTemperatureCelsius'
        */
-      operatingHours: $PropertyDef<'integer', 'nullable', 'single'>;
+      operatingTemperatureCelsius: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ReactorDesignation'
        */
       reactorDesignation: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

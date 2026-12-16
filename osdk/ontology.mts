@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,146 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-sng under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objSabatierReactor = defineObject({
+  apiName: "SabatierReactor",
+  displayName: "Sabatier Reactor",
+  pluralDisplayName: "Sabatier Reactors",
+  description: "Ni/γ-Al₂O₃ catalytic reactor unit operating at 250–400 °C for CO₂ methanation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    reactorDesignation: str(),
+    catalystMassKg: dbl(),
+    operatingTemperatureCelsius: dbl(),
+    isCommissioned: bool(),
+    commissionedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objMethanationBatch = defineObject({
   apiName: "MethanationBatch",
   displayName: "Methanation Batch",
   pluralDisplayName: "Methanation Batchs",
-  description: "A single Sabatier methanation batch record tracking the conversion of green-H₂ and DAC-CO₂ into e-methane over Ni/γ-Al₂O₃ catalyst at 250–400 °C.",
+  description: "A single production batch of e-methane via Sabatier reaction (CO₂ + 4H₂ → CH₄ + 2H₂O).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     batchCode: str(),
-    hydrogenMassKg: dbl(),
-    co2MassKg: dbl(),
-    reactorTemperatureCelsius: dbl(),
-    exothermicDeltaH: dbl(),
-    isBatchComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    co2InputKg: dbl(),
+    h2InputKg: dbl(),
+    ch4OutputKg: dbl(),
+    status: str(),
+    initiatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,96 +181,26 @@ export const objMethanationBatch = defineObject({
 
 export const objCarbonChainAttestation = defineObject({
   apiName: "CarbonChainAttestation",
-  displayName: "Carbon Chain-of-Custody Attestation",
-  pluralDisplayName: "Carbon Chain-of-Custody Attestations",
-  description: "A religious-corp attestation record that must exist before a batch may be recorded as e-methane, verifying the full carbon provenance chain.",
+  displayName: "Carbon Chain Attestation",
+  pluralDisplayName: "Carbon Chain Attestations",
+  description: "Signed attestation of carbon-chain-of-custody for a methanation batch, required before recording as e-methane.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    attestationId: str(),
-    carbonSourceProvenance: str(),
-    greenHydrogenCertified: bool(),
-    religiousCorpSignatory: str(),
-    attestedAt: ts(),
-    attestationStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSabatierReactor = defineObject({
-  apiName: "SabatierReactor",
-  displayName: "Sabatier Reactor Unit",
-  pluralDisplayName: "Sabatier Reactor Units",
-  description: "A physical Ni/γ-Al₂O₃ catalytic reactor unit used for Sabatier methanation, tracked as a managed asset within the SNG organism.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    reactorDesignation: str(),
-    catalystType: str(),
-    operatingHours: int(),
-    isOperational: bool(),
-    lastCalibrationAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEnergySubstrateGate = defineObject({
-  apiName: "EnergySubstrateGate",
-  displayName: "Energy Substrate D-Gate",
-  pluralDisplayName: "Energy Substrate D-Gates",
-  description: "A governance gate record derived from the energy-substrate D-gate lineage (ADR-2605263500) that authorizes SNG actor promotion and operation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    gateIdentifier: str(),
-    lineageOrigin: str(),
-    isGateOpen: bool(),
-    authorizedActorTier: str(),
-    openedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSynthesisPhase = defineObject({
-  apiName: "SynthesisPhase",
-  displayName: "Synthesis Phase",
-  pluralDisplayName: "Synthesis Phases",
-  description: "A discrete phase within the SNG synthesis pipeline, tracked via the phase.kotoba module, representing a stage in the closed-loop methanation process.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    phaseName: str(),
-    phaseOrder: int(),
-    isPhaseActive: bool(),
-    startedAt: ts(),
-    completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    attestationDigest: str(),
+    greenH2Verified: bool(),
+    dacCo2Verified: bool(),
+    signedAt: ts(),
+    signerIdentity: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,7 +210,7 @@ export const objGovernorDirective = defineObject({
   apiName: "GovernorDirective",
   displayName: "Governor Directive",
   pluralDisplayName: "Governor Directives",
-  description: "A governance directive issued by the governor.kotoba module to control SNG organism behavior, including batch authorization and attestation enforcement.",
+  description: "Directive issued by the governor organism to control reactor or batch behavior.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -214,81 +218,135 @@ export const objGovernorDirective = defineObject({
     entityId: str(),
     directiveCode: str(),
     directiveType: str(),
-    isEnforced: bool(),
     issuedAt: ts(),
-    enforcementScope: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkBatchHasAttestation = defineLink({
-  apiName: "batchHasAttestation",
+export const objSynthesisPhase = defineObject({
+  apiName: "SynthesisPhase",
+  displayName: "Synthesis Phase",
+  pluralDisplayName: "Synthesis Phases",
+  description: "A discrete phase within the methanation synthesis pipeline, tracked through activation and completion.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    phaseName: str(),
+    phaseOrder: int(),
+    isActive: bool(),
+    activatedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objEnergySubstrateGate = defineObject({
+  apiName: "EnergySubstrateGate",
+  displayName: "Energy Substrate Gate",
+  pluralDisplayName: "Energy Substrate Gates",
+  description: "D-gate control point governing energy-substrate admission for Sabatier methanation operations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    gateCode: str(),
+    admissionMode: str(),
+    lastEvaluatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkReactorProcessesBatch = defineLink({
+  apiName: "reactorProcessesBatch",
+  one: {
+    object: objSabatierReactor,
+    metadata: {
+      apiName: "processedBatches",
+      displayName: "processedBatches",
+      pluralDisplayName: "processedBatches",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMethanationBatch,
+    metadata: {
+      apiName: "processingReactor",
+      displayName: "processingReactor",
+      pluralDisplayName: "processingReactor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBatchRequiresAttestation = defineLink({
+  apiName: "batchRequiresAttestation",
   one: {
     object: objMethanationBatch,
     metadata: {
-      apiName: "attestations",
-      displayName: "attestations",
-      pluralDisplayName: "attestations",
+      apiName: "requiredAttestations",
+      displayName: "requiredAttestations",
+      pluralDisplayName: "requiredAttestations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCarbonChainAttestation,
     metadata: {
-      apiName: "batch",
-      displayName: "batch",
-      pluralDisplayName: "batch",
+      apiName: "attestedBatch",
+      displayName: "attestedBatch",
+      pluralDisplayName: "attestedBatch",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBatchRunsOnReactor = defineLink({
-  apiName: "batchRunsOnReactor",
+export const linkGovernorDirectsReactor = defineLink({
+  apiName: "governorDirectsReactor",
   one: {
-    object: objMethanationBatch,
+    object: objGovernorDirective,
     metadata: {
-      apiName: "batches",
-      displayName: "batches",
-      pluralDisplayName: "batches",
+      apiName: "directedReactors",
+      displayName: "directedReactors",
+      pluralDisplayName: "directedReactors",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSabatierReactor,
     metadata: {
-      apiName: "reactor",
-      displayName: "reactor",
-      pluralDisplayName: "reactor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkReactorGatedBySubstrate = defineLink({
-  apiName: "reactorGatedBySubstrate",
-  one: {
-    object: objSabatierReactor,
-    metadata: {
-      apiName: "reactors",
-      displayName: "reactors",
-      pluralDisplayName: "reactors",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEnergySubstrateGate,
-    metadata: {
-      apiName: "gate",
-      displayName: "gate",
-      pluralDisplayName: "gate",
+      apiName: "directingDirective",
+      displayName: "directingDirective",
+      pluralDisplayName: "directingDirective",
       visibility: "NORMAL",
     },
   },
@@ -300,134 +358,104 @@ export const linkBatchContainsPhase = defineLink({
   one: {
     object: objMethanationBatch,
     metadata: {
-      apiName: "phases",
-      displayName: "phases",
-      pluralDisplayName: "phases",
+      apiName: "containedPhases",
+      displayName: "containedPhases",
+      pluralDisplayName: "containedPhases",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSynthesisPhase,
     metadata: {
-      apiName: "batch",
-      displayName: "batch",
-      pluralDisplayName: "batch",
+      apiName: "containingBatch",
+      displayName: "containingBatch",
+      pluralDisplayName: "containingBatch",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernorDirectsBatch = defineLink({
-  apiName: "governorDirectsBatch",
+export const linkGateAdmitsBatch = defineLink({
+  apiName: "gateAdmitsBatch",
   one: {
-    object: objGovernorDirective,
+    object: objEnergySubstrateGate,
     metadata: {
-      apiName: "directives",
-      displayName: "directives",
-      pluralDisplayName: "directives",
+      apiName: "admittedBatches",
+      displayName: "admittedBatches",
+      pluralDisplayName: "admittedBatches",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMethanationBatch,
     metadata: {
-      apiName: "batch",
-      displayName: "batch",
-      pluralDisplayName: "batch",
+      apiName: "admittingGate",
+      displayName: "admittingGate",
+      pluralDisplayName: "admittingGate",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sngMethanationOrganismToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "sngMethanationOrganismGovernedRecords",
+      displayName: "sngMethanationOrganismGovernedRecords",
+      pluralDisplayName: "sngMethanationOrganismGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSabatierReactor,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "sngMethanationOrganismToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "sngMethanationOrganismDomainItems",
+      displayName: "sngMethanationOrganismDomainItems",
+      pluralDisplayName: "sngMethanationOrganismDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSabatierReactor,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionInitiateMethanationBatch = defineCreateObjectAction({
   objectType: objMethanationBatch,
   apiName: "initiate-methanation-batch",
   displayName: "Initiate Methanation Batch",
-  description: "Creates a new methanation batch record with stoichiometric inputs calculated from target SNG mass, setting isBatchComplete to false and recording initiatedAt.",
+  description: "Initiate a new Sabatier methanation batch with specified CO₂ and H₂ inputs.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     batchCode: reqStr(),
-    hydrogenMassKg: reqDbl(),
-    co2MassKg: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSignCarbonChainAttestation = defineCreateObjectAction({
-  objectType: objCarbonChainAttestation,
-  apiName: "sign-carbon-chain-attestation",
-  displayName: "Sign Carbon Chain-of-Custody Attestation",
-  description: "Records a religious-corp attestation for a batch, verifying green-H₂ certification and DAC-CO₂ provenance, updating attestationStatus to approved and stamping attestedAt.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    attestationId: reqStr(),
-    carbonSourceProvenance: reqStr(),
-    greenHydrogenCertified: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateSynthesisPhase = defineCreateObjectAction({
-  objectType: objSynthesisPhase,
-  apiName: "activate-synthesis-phase",
-  displayName: "Activate Synthesis Phase",
-  description: "Transitions a synthesis phase to active state, setting isPhaseActive to true and recording startedAt, enforcing phaseOrder sequencing.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    phaseName: reqStr(),
-    phaseOrder: reqInt(),
-    isPhaseActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDecommissionReactor = defineCreateObjectAction({
-  objectType: objSabatierReactor,
-  apiName: "decommission-reactor",
-  displayName: "Decommission Reactor Unit",
-  description: "Marks a Sabatier reactor as non-operational, setting isOperational to false, and requires an open EnergySubstrateGate to be verified before decommissioning.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    reactorDesignation: reqStr(),
-    catalystType: reqStr(),
-    operatingHours: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionIssueGovernorDirective = defineCreateObjectAction({
-  objectType: objGovernorDirective,
-  apiName: "issue-governor-directive",
-  displayName: "Issue Governor Directive",
-  description: "Creates a new governor directive of the specified type and enforcement scope, setting isEnforced to true and recording issuedAt.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    directiveCode: reqStr(),
-    directiveType: reqStr(),
-    isEnforced: reqBool(),
+    co2InputKg: reqDbl(),
+    h2InputKg: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -440,13 +468,89 @@ export const actionCompleteMethanationBatch = defineCreateObjectAction({
   objectType: objMethanationBatch,
   apiName: "complete-methanation-batch",
   displayName: "Complete Methanation Batch",
-  description: "Marks a batch as complete by setting isBatchComplete to true, requiring all linked SynthesisPhases to be completed and a signed CarbonChainAttestation to exist.",
+  description: "Mark a methanation batch as completed and record CH₄ output.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     batchCode: reqStr(),
-    hydrogenMassKg: reqDbl(),
-    co2MassKg: reqDbl(),
+    co2InputKg: reqDbl(),
+    h2InputKg: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDecommissionReactor = defineCreateObjectAction({
+  objectType: objSabatierReactor,
+  apiName: "decommission-reactor",
+  displayName: "Decommission Reactor",
+  description: "Decommission a Sabatier reactor unit and revoke its production eligibility.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    reactorDesignation: reqStr(),
+    catalystMassKg: reqDbl(),
+    operatingTemperatureCelsius: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionIssueGovernorDirective = defineCreateObjectAction({
+  objectType: objGovernorDirective,
+  apiName: "issue-governor-directive",
+  displayName: "Issue Governor Directive",
+  description: "Issue a governor directive to control reactor or batch behavior.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    directiveCode: reqStr(),
+    directiveType: reqStr(),
+    issuedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSignCarbonChainAttestation = defineCreateObjectAction({
+  objectType: objCarbonChainAttestation,
+  apiName: "sign-carbon-chain-attestation",
+  displayName: "Sign Carbon Chain Attestation",
+  description: "Sign and finalize a carbon-chain-of-custody attestation for a batch.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    attestationDigest: reqStr(),
+    greenH2Verified: reqBool(),
+    dacCo2Verified: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionActivateSynthesisPhase = defineCreateObjectAction({
+  objectType: objSynthesisPhase,
+  apiName: "activate-synthesis-phase",
+  displayName: "Activate Synthesis Phase",
+  description: "Activate a synthesis phase within the methanation pipeline.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    phaseName: reqStr(),
+    phaseOrder: reqInt(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -17,55 +17,51 @@ import type {
 
 export namespace CarbonChainAttestation {
   export type PropertyKeys =
-    | 'attestationId'
-    | 'attestationStatus'
-    | 'attestedAt'
-    | 'carbonSourceProvenance'
+    | 'attestationDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'dacCo2Verified'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'greenHydrogenCertified'
-    | 'religiousCorpSignatory'
+    | 'greenH2Verified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'signedAt'
+    | 'signerIdentity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly batch: $SingleLinkAccessor<MethanationBatch>;
+    readonly attestedBatch: $SingleLinkAccessor<MethanationBatch>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationId'
+     *   display name: 'AttestationDigest'
      */
-    readonly attestationId: $PropType['string'] | undefined;
+    readonly attestationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AttestationStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly attestationStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AttestedAt'
-     */
-    readonly attestedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CarbonSourceProvenance'
-     */
-    readonly carbonSourceProvenance: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DacCo2Verified'
+     */
+    readonly dacCo2Verified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +89,33 @@ export namespace CarbonChainAttestation {
     /**
      *   property status: active
      *
-     *   display name: 'GreenHydrogenCertified'
+     *   display name: 'GreenH2Verified'
      */
-    readonly greenHydrogenCertified: $PropType['boolean'] | undefined;
+    readonly greenH2Verified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReligiousCorpSignatory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly religiousCorpSignatory: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignedAt'
+     */
+    readonly signedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignerIdentity'
+     */
+    readonly signerIdentity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,8 +158,8 @@ export interface CarbonChainAttestation extends $ObjectTypeDefinition {
     strictProps: CarbonChainAttestation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CarbonChainAttestation';
-    description: 'A religious-corp attestation record that must exist before a batch may be recorded as e-methane, verifying the full carbon provenance chain.';
-    displayName: 'Carbon Chain-of-Custody Attestation';
+    description: 'Signed attestation of carbon-chain-of-custody for a methanation batch, required before recording as e-methane.';
+    displayName: 'Carbon Chain Attestation';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,13 +167,13 @@ export interface CarbonChainAttestation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      batch: $ObjectMetadata.Link<MethanationBatch, false>;
+      attestedBatch: $ObjectMetadata.Link<MethanationBatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,33 +182,27 @@ export interface CarbonChainAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationId'
+       *   display name: 'AttestationDigest'
        */
-      attestationId: $PropertyDef<'string', 'nullable', 'single'>;
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AttestationStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      attestationStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AttestedAt'
-       */
-      attestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CarbonSourceProvenance'
-       */
-      carbonSourceProvenance: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DacCo2Verified'
+       */
+      dacCo2Verified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +230,33 @@ export interface CarbonChainAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GreenHydrogenCertified'
+       *   display name: 'GreenH2Verified'
        */
-      greenHydrogenCertified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      greenH2Verified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReligiousCorpSignatory'
+       *   display name: 'OntologyVerificationState'
        */
-      religiousCorpSignatory: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignedAt'
+       */
+      signedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignerIdentity'
+       */
+      signerIdentity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

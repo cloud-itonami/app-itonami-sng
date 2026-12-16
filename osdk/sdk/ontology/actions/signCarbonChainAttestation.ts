@@ -11,28 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace signCarbonChainAttestation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationId: {
-      displayName: 'AttestationId';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    attestationStatus: {
-      displayName: 'AttestationStatus';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    attestedAt: {
-      displayName: 'AttestedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    carbonSourceProvenance: {
-      displayName: 'CarbonSourceProvenance';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -40,6 +28,12 @@ export namespace signCarbonChainAttestation {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dacCo2Verified: {
+      displayName: 'DacCo2Verified';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -65,14 +59,32 @@ export namespace signCarbonChainAttestation {
       nullable: false;
       type: 'string';
     };
-    greenHydrogenCertified: {
-      displayName: 'GreenHydrogenCertified';
+    greenH2Verified: {
+      displayName: 'GreenH2Verified';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    religiousCorpSignatory: {
-      displayName: 'ReligiousCorpSignatory';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    signedAt: {
+      displayName: 'SignedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    signerIdentity: {
+      displayName: 'SignerIdentity';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,18 +104,16 @@ export namespace signCarbonChainAttestation {
   };
 
   /**
-   * Records a religious-corp attestation for a batch, verifying green-H₂ certification and DAC-CO₂ provenance, updating attestationStatus to approved and stamping attestedAt.
+   * Sign and finalize a carbon-chain-of-custody attestation for a batch.
    */
   export interface Params {
-    readonly attestationId: ActionParam.PrimitiveType<'string'>;
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly attestationStatus?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly attestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly carbonSourceProvenance: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dacCo2Verified: ActionParam.PrimitiveType<'boolean'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,9 +123,15 @@ export namespace signCarbonChainAttestation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly greenHydrogenCertified: ActionParam.PrimitiveType<'boolean'>;
+    readonly greenH2Verified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly religiousCorpSignatory?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly signerIdentity?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace signCarbonChainAttestation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a religious-corp attestation for a batch, verifying green-H₂ certification and DAC-CO₂ provenance, updating attestationStatus to approved and stamping attestedAt.
+     * Sign and finalize a carbon-chain-of-custody attestation for a batch.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: signCarbonChainAttestation.Params,
@@ -140,31 +156,33 @@ export namespace signCarbonChainAttestation {
 }
 
 /**
- * Records a religious-corp attestation for a batch, verifying green-H₂ certification and DAC-CO₂ provenance, updating attestationStatus to approved and stamping attestedAt.
+ * Sign and finalize a carbon-chain-of-custody attestation for a batch.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attestationId
- * @param {ActionParam.PrimitiveType<"string">} [attestationStatus]
- * @param {ActionParam.PrimitiveType<"timestamp">} [attestedAt]
- * @param {ActionParam.PrimitiveType<"string">} carbonSourceProvenance
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} dacCo2Verified
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} greenHydrogenCertified
- * @param {ActionParam.PrimitiveType<"string">} [religiousCorpSignatory]
+ * @param {ActionParam.PrimitiveType<"boolean">} greenH2Verified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [signedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [signerIdentity]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface signCarbonChainAttestation extends ActionDefinition<signCarbonChainAttestation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'signCarbonChainAttestation';
-    description: 'Records a religious-corp attestation for a batch, verifying green-H₂ certification and DAC-CO₂ provenance, updating attestationStatus to approved and stamping attestedAt.';
-    displayName: 'Sign Carbon Chain-of-Custody Attestation';
+    description: 'Sign and finalize a carbon-chain-of-custody attestation for a batch.';
+    displayName: 'Sign Carbon Chain Attestation';
     modifiedEntities: {
       CarbonChainAttestation: {
         created: true;

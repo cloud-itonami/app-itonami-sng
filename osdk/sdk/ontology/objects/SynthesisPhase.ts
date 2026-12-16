@@ -17,24 +17,39 @@ import type {
 
 export namespace SynthesisPhase {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPhaseActive'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'phaseName'
     | 'phaseOrder'
-    | 'startedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly batch: $SingleLinkAccessor<MethanationBatch>;
+    readonly containingBatch: $SingleLinkAccessor<MethanationBatch>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +89,15 @@ export namespace SynthesisPhase {
     /**
      *   property status: active
      *
-     *   display name: 'IsPhaseActive'
+     *   display name: 'IsActive'
      */
-    readonly isPhaseActive: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +113,9 @@ export namespace SynthesisPhase {
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface SynthesisPhase extends $ObjectTypeDefinition {
     strictProps: SynthesisPhase.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SynthesisPhase';
-    description: 'A discrete phase within the SNG synthesis pipeline, tracked via the phase.kotoba module, representing a stage in the closed-loop methanation process.';
+    description: 'A discrete phase within the methanation synthesis pipeline, tracked through activation and completion.';
     displayName: 'Synthesis Phase';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface SynthesisPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      batch: $ObjectMetadata.Link<MethanationBatch, false>;
+      containingBatch: $ObjectMetadata.Link<MethanationBatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +230,15 @@ export interface SynthesisPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPhaseActive'
+       *   display name: 'IsActive'
        */
-      isPhaseActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +254,9 @@ export interface SynthesisPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

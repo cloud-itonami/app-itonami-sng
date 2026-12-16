@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace decommissionReactor {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    catalystType: {
-      displayName: 'CatalystType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    catalystMassKg: {
+      displayName: 'CatalystMassKg';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
+    };
+    commissionedAt: {
+      displayName: 'CommissionedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,28 +59,34 @@ export namespace decommissionReactor {
       nullable: false;
       type: 'string';
     };
-    isOperational: {
-      displayName: 'IsOperational';
+    isCommissioned: {
+      displayName: 'IsCommissioned';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastCalibrationAt: {
-      displayName: 'LastCalibrationAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    operatingHours: {
-      displayName: 'OperatingHours';
+    operatingTemperatureCelsius: {
+      displayName: 'OperatingTemperatureCelsius';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
     reactorDesignation: {
       displayName: 'ReactorDesignation';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +104,14 @@ export namespace decommissionReactor {
   };
 
   /**
-   * Marks a Sabatier reactor as non-operational, setting isOperational to false, and requires an open EnergySubstrateGate to be verified before decommissioning.
+   * Decommission a Sabatier reactor unit and revoke its production eligibility.
    */
   export interface Params {
-    readonly catalystType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly catalystMassKg: ActionParam.PrimitiveType<'double'>;
+
+    readonly commissionedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +123,15 @@ export namespace decommissionReactor {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOperational?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCommissioned?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastCalibrationAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly operatingHours: ActionParam.PrimitiveType<'integer'>;
+    readonly operatingTemperatureCelsius: ActionParam.PrimitiveType<'double'>;
 
     readonly reactorDesignation: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace decommissionReactor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a Sabatier reactor as non-operational, setting isOperational to false, and requires an open EnergySubstrateGate to be verified before decommissioning.
+     * Decommission a Sabatier reactor unit and revoke its production eligibility.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: decommissionReactor.Params,
@@ -132,30 +156,33 @@ export namespace decommissionReactor {
 }
 
 /**
- * Marks a Sabatier reactor as non-operational, setting isOperational to false, and requires an open EnergySubstrateGate to be verified before decommissioning.
+ * Decommission a Sabatier reactor unit and revoke its production eligibility.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} catalystType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} catalystMassKg
+ * @param {ActionParam.PrimitiveType<"timestamp">} [commissionedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOperational]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastCalibrationAt]
- * @param {ActionParam.PrimitiveType<"integer">} operatingHours
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCommissioned]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} operatingTemperatureCelsius
  * @param {ActionParam.PrimitiveType<"string">} reactorDesignation
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface decommissionReactor extends ActionDefinition<decommissionReactor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'decommissionReactor';
-    description: 'Marks a Sabatier reactor as non-operational, setting isOperational to false, and requires an open EnergySubstrateGate to be verified before decommissioning.';
-    displayName: 'Decommission Reactor Unit';
+    description: 'Decommission a Sabatier reactor unit and revoke its production eligibility.';
+    displayName: 'Decommission Reactor';
     modifiedEntities: {
       SabatierReactor: {
         created: true;

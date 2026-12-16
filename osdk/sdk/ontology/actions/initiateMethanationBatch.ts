@@ -17,8 +17,20 @@ export namespace initiateMethanationBatch {
       nullable: false;
       type: 'string';
     };
-    co2MassKg: {
-      displayName: 'Co2MassKg';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ch4OutputKg: {
+      displayName: 'Ch4OutputKg';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    co2InputKg: {
+      displayName: 'Co2InputKg';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -47,35 +59,41 @@ export namespace initiateMethanationBatch {
       nullable: false;
       type: 'string';
     };
-    exothermicDeltaH: {
-      displayName: 'ExothermicDeltaH';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    hydrogenMassKg: {
-      displayName: 'HydrogenMassKg';
+    h2InputKg: {
+      displayName: 'H2InputKg';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    isBatchComplete: {
-      displayName: 'IsBatchComplete';
+    initiatedAt: {
+      displayName: 'InitiatedAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
     };
-    reactorTemperatureCelsius: {
-      displayName: 'ReactorTemperatureCelsius';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +110,16 @@ export namespace initiateMethanationBatch {
   };
 
   /**
-   * Creates a new methanation batch record with stoichiometric inputs calculated from target SNG mass, setting isBatchComplete to false and recording initiatedAt.
+   * Initiate a new Sabatier methanation batch with specified CO₂ and H₂ inputs.
    */
   export interface Params {
     readonly batchCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly co2MassKg: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ch4OutputKg?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly co2InputKg: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +129,17 @@ export namespace initiateMethanationBatch {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly exothermicDeltaH?: ActionParam.PrimitiveType<'double'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hydrogenMassKg: ActionParam.PrimitiveType<'double'>;
+    readonly h2InputKg: ActionParam.PrimitiveType<'double'>;
 
-    readonly isBatchComplete?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly initiatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly reactorTemperatureCelsius?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace initiateMethanationBatch {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new methanation batch record with stoichiometric inputs calculated from target SNG mass, setting isBatchComplete to false and recording initiatedAt.
+     * Initiate a new Sabatier methanation batch with specified CO₂ and H₂ inputs.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateMethanationBatch.Params,
@@ -140,30 +164,33 @@ export namespace initiateMethanationBatch {
 }
 
 /**
- * Creates a new methanation batch record with stoichiometric inputs calculated from target SNG mass, setting isBatchComplete to false and recording initiatedAt.
+ * Initiate a new Sabatier methanation batch with specified CO₂ and H₂ inputs.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} batchCode
- * @param {ActionParam.PrimitiveType<"double">} co2MassKg
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [ch4OutputKg]
+ * @param {ActionParam.PrimitiveType<"double">} co2InputKg
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} [exothermicDeltaH]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} hydrogenMassKg
- * @param {ActionParam.PrimitiveType<"boolean">} [isBatchComplete]
- * @param {ActionParam.PrimitiveType<"double">} [reactorTemperatureCelsius]
+ * @param {ActionParam.PrimitiveType<"double">} h2InputKg
+ * @param {ActionParam.PrimitiveType<"timestamp">} [initiatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateMethanationBatch extends ActionDefinition<initiateMethanationBatch.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateMethanationBatch';
-    description: 'Creates a new methanation batch record with stoichiometric inputs calculated from target SNG mass, setting isBatchComplete to false and recording initiatedAt.';
+    description: 'Initiate a new Sabatier methanation batch with specified CO₂ and H₂ inputs.';
     displayName: 'Initiate Methanation Batch';
     modifiedEntities: {
       MethanationBatch: {

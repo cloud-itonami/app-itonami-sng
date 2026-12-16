@@ -1,10 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CarbonChainAttestation } from './CarbonChainAttestation.js';
 import type { SabatierReactor } from './SabatierReactor.js';
+import type { CarbonChainAttestation } from './CarbonChainAttestation.js';
 import type { SynthesisPhase } from './SynthesisPhase.js';
-import type { GovernorDirective } from './GovernorDirective.js';
+import type { EnergySubstrateGate } from './EnergySubstrateGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,24 +21,27 @@ import type {
 export namespace MethanationBatch {
   export type PropertyKeys =
     | 'batchCode'
-    | 'co2MassKg'
+    | 'canonicalTargetId'
+    | 'ch4OutputKg'
+    | 'co2InputKg'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'exothermicDeltaH'
     | 'governanceStatus'
-    | 'hydrogenMassKg'
-    | 'isBatchComplete'
-    | 'reactorTemperatureCelsius'
+    | 'h2InputKg'
+    | 'initiatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly attestations: CarbonChainAttestation.ObjectSet;
-    readonly batch: $SingleLinkAccessor<GovernorDirective>;
-    readonly batches: SabatierReactor.ObjectSet;
-    readonly phases: SynthesisPhase.ObjectSet;
+    readonly admittingGate: $SingleLinkAccessor<EnergySubstrateGate>;
+    readonly containedPhases: SynthesisPhase.ObjectSet;
+    readonly processingReactor: $SingleLinkAccessor<SabatierReactor>;
+    readonly requiredAttestations: CarbonChainAttestation.ObjectSet;
   }
 
   export interface Props {
@@ -51,9 +54,21 @@ export namespace MethanationBatch {
     /**
      *   property status: active
      *
-     *   display name: 'Co2MassKg'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly co2MassKg: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Ch4OutputKg'
+     */
+    readonly ch4OutputKg: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Co2InputKg'
+     */
+    readonly co2InputKg: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -81,33 +96,39 @@ export namespace MethanationBatch {
     /**
      *   property status: active
      *
-     *   display name: 'ExothermicDeltaH'
-     */
-    readonly exothermicDeltaH: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HydrogenMassKg'
+     *   display name: 'H2InputKg'
      */
-    readonly hydrogenMassKg: $PropType['double'] | undefined;
+    readonly h2InputKg: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsBatchComplete'
+     *   display name: 'InitiatedAt'
      */
-    readonly isBatchComplete: $PropType['boolean'] | undefined;
+    readonly initiatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReactorTemperatureCelsius'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reactorTemperatureCelsius: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +171,7 @@ export interface MethanationBatch extends $ObjectTypeDefinition {
     strictProps: MethanationBatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MethanationBatch';
-    description: 'A single Sabatier methanation batch record tracking the conversion of green-H₂ and DAC-CO₂ into e-methane over Ni/γ-Al₂O₃ catalyst at 250–400 °C.';
+    description: 'A single production batch of e-methane via Sabatier reaction (CO₂ + 4H₂ → CH₄ + 2H₂O).';
     displayName: 'Methanation Batch';
     icon: {
       type: 'blueprint';
@@ -159,16 +180,16 @@ export interface MethanationBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attestations: $ObjectMetadata.Link<CarbonChainAttestation, true>;
-      batch: $ObjectMetadata.Link<GovernorDirective, false>;
-      batches: $ObjectMetadata.Link<SabatierReactor, true>;
-      phases: $ObjectMetadata.Link<SynthesisPhase, true>;
+      admittingGate: $ObjectMetadata.Link<EnergySubstrateGate, false>;
+      containedPhases: $ObjectMetadata.Link<SynthesisPhase, true>;
+      processingReactor: $ObjectMetadata.Link<SabatierReactor, false>;
+      requiredAttestations: $ObjectMetadata.Link<CarbonChainAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -183,9 +204,21 @@ export interface MethanationBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Co2MassKg'
+       *   display name: 'CanonicalTargetId'
        */
-      co2MassKg: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Ch4OutputKg'
+       */
+      ch4OutputKg: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Co2InputKg'
+       */
+      co2InputKg: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,33 +246,39 @@ export interface MethanationBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExothermicDeltaH'
-       */
-      exothermicDeltaH: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HydrogenMassKg'
+       *   display name: 'H2InputKg'
        */
-      hydrogenMassKg: $PropertyDef<'double', 'nullable', 'single'>;
+      h2InputKg: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsBatchComplete'
+       *   display name: 'InitiatedAt'
        */
-      isBatchComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReactorTemperatureCelsius'
+       *   display name: 'OntologyVerificationState'
        */
-      reactorTemperatureCelsius: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

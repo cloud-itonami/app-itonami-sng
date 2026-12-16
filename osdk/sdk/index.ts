@@ -14,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CarbonChainAttestation,
   EnergySubstrateGate,
+  RepositoryAnchor,
   GovernorDirective,
   MethanationBatch,
+  SekaiShushuDomain,
   SabatierReactor,
   SynthesisPhase,
 } from './ontology/objects.js';
