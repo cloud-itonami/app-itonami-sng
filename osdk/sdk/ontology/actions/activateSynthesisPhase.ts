@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateSynthesisPhase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -47,11 +59,17 @@ export namespace activateSynthesisPhase {
       nullable: false;
       type: 'string';
     };
-    isPhaseActive: {
-      displayName: 'IsPhaseActive';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     phaseName: {
       displayName: 'PhaseName';
@@ -65,11 +83,11 @@ export namespace activateSynthesisPhase {
       nullable: false;
       type: 'integer';
     };
-    startedAt: {
-      displayName: 'StartedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,13 @@ export namespace activateSynthesisPhase {
   };
 
   /**
-   * Transitions a synthesis phase to active state, setting isPhaseActive to true and recording startedAt, enforcing phaseOrder sequencing.
+   * Activate a synthesis phase within the methanation pipeline.
    */
   export interface Params {
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -101,13 +123,15 @@ export namespace activateSynthesisPhase {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPhaseActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly phaseName: ActionParam.PrimitiveType<'string'>;
 
     readonly phaseOrder: ActionParam.PrimitiveType<'integer'>;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace activateSynthesisPhase {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a synthesis phase to active state, setting isPhaseActive to true and recording startedAt, enforcing phaseOrder sequencing.
+     * Activate a synthesis phase within the methanation pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateSynthesisPhase.Params,
@@ -132,29 +156,32 @@ export namespace activateSynthesisPhase {
 }
 
 /**
- * Transitions a synthesis phase to active state, setting isPhaseActive to true and recording startedAt, enforcing phaseOrder sequencing.
+ * Activate a synthesis phase within the methanation pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isPhaseActive
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} phaseName
  * @param {ActionParam.PrimitiveType<"integer">} phaseOrder
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateSynthesisPhase extends ActionDefinition<activateSynthesisPhase.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateSynthesisPhase';
-    description: 'Transitions a synthesis phase to active state, setting isPhaseActive to true and recording startedAt, enforcing phaseOrder sequencing.';
+    description: 'Activate a synthesis phase within the methanation pipeline.';
     displayName: 'Activate Synthesis Phase';
     modifiedEntities: {
       SynthesisPhase: {

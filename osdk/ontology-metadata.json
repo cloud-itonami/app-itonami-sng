@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-synthesis-phase": {
       "apiName": "activate-synthesis-phase",
-      "description": "Transitions a synthesis phase to active state, setting isPhaseActive to true and recording startedAt, enforcing phaseOrder sequencing.",
+      "description": "Activate a synthesis phase within the methanation pipeline.",
       "displayName": "Activate Synthesis Phase",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,13 +127,22 @@
             }
           }
         },
-        "isPhaseActive": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPhaseActive",
+          "displayName": "IsActive",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "phaseName": {
@@ -136,12 +163,12 @@
           "required": true,
           "typeClasses": []
         },
-        "startedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "StartedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "complete-methanation-batch": {
       "apiName": "complete-methanation-batch",
-      "description": "Marks a batch as complete by setting isBatchComplete to true, requiring all linked SynthesisPhases to be completed and a signed CarbonChainAttestation to exist.",
+      "description": "Mark a methanation batch as completed and record CH₄ output.",
       "displayName": "Complete Methanation Batch",
       "operations": [
         {
@@ -187,12 +214,30 @@
           "required": true,
           "typeClasses": []
         },
-        "co2MassKg": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ch4OutputKg": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "Co2MassKg",
+          "displayName": "Ch4OutputKg",
+          "required": false,
+          "typeClasses": []
+        },
+        "co2InputKg": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Co2InputKg",
           "required": true,
           "typeClasses": []
         },
@@ -250,15 +295,6 @@
             }
           }
         },
-        "exothermicDeltaH": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ExothermicDeltaH",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -294,30 +330,48 @@
             }
           }
         },
-        "hydrogenMassKg": {
+        "h2InputKg": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "HydrogenMassKg",
+          "displayName": "H2InputKg",
           "required": true,
           "typeClasses": []
         },
-        "isBatchComplete": {
+        "initiatedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsBatchComplete",
+          "displayName": "InitiatedAt",
           "required": false,
           "typeClasses": []
         },
-        "reactorTemperatureCelsius": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReactorTemperatureCelsius",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": false,
           "typeClasses": []
         },
@@ -345,8 +399,8 @@
     },
     "decommission-reactor": {
       "apiName": "decommission-reactor",
-      "description": "Marks a Sabatier reactor as non-operational, setting isOperational to false, and requires an open EnergySubstrateGate to be verified before decommissioning.",
-      "displayName": "Decommission Reactor Unit",
+      "description": "Decommission a Sabatier reactor unit and revoke its production eligibility.",
+      "displayName": "Decommission Reactor",
       "operations": [
         {
           "objectTypeApiName": "SabatierReactor",
@@ -354,13 +408,31 @@
         }
       ],
       "parameters": {
-        "catalystType": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CatalystType",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "catalystMassKg": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CatalystMassKg",
           "required": true,
+          "typeClasses": []
+        },
+        "commissionedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CommissionedAt",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -452,30 +524,30 @@
             }
           }
         },
-        "isOperational": {
+        "isCommissioned": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsOperational",
+          "displayName": "IsCommissioned",
           "required": false,
           "typeClasses": []
         },
-        "lastCalibrationAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastCalibrationAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "operatingHours": {
+        "operatingTemperatureCelsius": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "OperatingHours",
+          "displayName": "OperatingTemperatureCelsius",
           "required": true,
           "typeClasses": []
         },
@@ -486,6 +558,15 @@
           "description": "",
           "displayName": "ReactorDesignation",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +593,7 @@
     },
     "initiate-methanation-batch": {
       "apiName": "initiate-methanation-batch",
-      "description": "Creates a new methanation batch record with stoichiometric inputs calculated from target SNG mass, setting isBatchComplete to false and recording initiatedAt.",
+      "description": "Initiate a new Sabatier methanation batch with specified CO₂ and H₂ inputs.",
       "displayName": "Initiate Methanation Batch",
       "operations": [
         {
@@ -530,12 +611,30 @@
           "required": true,
           "typeClasses": []
         },
-        "co2MassKg": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ch4OutputKg": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "Co2MassKg",
+          "displayName": "Ch4OutputKg",
+          "required": false,
+          "typeClasses": []
+        },
+        "co2InputKg": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Co2InputKg",
           "required": true,
           "typeClasses": []
         },
@@ -593,15 +692,6 @@
             }
           }
         },
-        "exothermicDeltaH": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ExothermicDeltaH",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -637,30 +727,48 @@
             }
           }
         },
-        "hydrogenMassKg": {
+        "h2InputKg": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "HydrogenMassKg",
+          "displayName": "H2InputKg",
           "required": true,
           "typeClasses": []
         },
-        "isBatchComplete": {
+        "initiatedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsBatchComplete",
+          "displayName": "InitiatedAt",
           "required": false,
           "typeClasses": []
         },
-        "reactorTemperatureCelsius": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReactorTemperatureCelsius",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": false,
           "typeClasses": []
         },
@@ -688,7 +796,7 @@
     },
     "issue-governor-directive": {
       "apiName": "issue-governor-directive",
-      "description": "Creates a new governor directive of the specified type and enforcement scope, setting isEnforced to true and recording issuedAt.",
+      "description": "Issue a governor directive to control reactor or batch behavior.",
       "displayName": "Issue Governor Directive",
       "operations": [
         {
@@ -697,6 +805,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -733,15 +850,6 @@
           "required": true,
           "typeClasses": []
         },
-        "enforcementScope": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EnforcementScope",
-          "required": false,
-          "typeClasses": []
-        },
         "entityId": {
           "dataType": {
             "type": "string"
@@ -813,13 +921,13 @@
             }
           }
         },
-        "isEnforced": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsEnforced",
-          "required": true,
+          "displayName": "IsActive",
+          "required": false,
           "typeClasses": []
         },
         "issuedAt": {
@@ -828,6 +936,24 @@
           },
           "description": "",
           "displayName": "IssuedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -855,8 +981,8 @@
     },
     "sign-carbon-chain-attestation": {
       "apiName": "sign-carbon-chain-attestation",
-      "description": "Records a religious-corp attestation for a batch, verifying green-H₂ certification and DAC-CO₂ provenance, updating attestationStatus to approved and stamping attestedAt.",
-      "displayName": "Sign Carbon Chain-of-Custody Attestation",
+      "description": "Sign and finalize a carbon-chain-of-custody attestation for a batch.",
+      "displayName": "Sign Carbon Chain Attestation",
       "operations": [
         {
           "objectTypeApiName": "CarbonChainAttestation",
@@ -864,40 +990,22 @@
         }
       ],
       "parameters": {
-        "attestationId": {
+        "attestationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttestationId",
+          "displayName": "AttestationDigest",
           "required": true,
           "typeClasses": []
         },
-        "attestationStatus": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttestationStatus",
+          "displayName": "CanonicalTargetId",
           "required": false,
-          "typeClasses": []
-        },
-        "attestedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "AttestedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "carbonSourceProvenance": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CarbonSourceProvenance",
-          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -906,6 +1014,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "dacCo2Verified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "DacCo2Verified",
           "required": true,
           "typeClasses": []
         },
@@ -989,21 +1106,48 @@
             }
           }
         },
-        "greenHydrogenCertified": {
+        "greenH2Verified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "GreenHydrogenCertified",
+          "displayName": "GreenH2Verified",
           "required": true,
           "typeClasses": []
         },
-        "religiousCorpSignatory": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReligiousCorpSignatory",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "signedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SignedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "signerIdentity": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SignerIdentity",
           "required": false,
           "typeClasses": []
         },
@@ -1032,117 +1176,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-sng under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CarbonChainAttestation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,11 +1287,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "batch",
+          "apiName": "attestedBatch",
           "cardinality": "ONE",
-          "displayName": "batch",
+          "displayName": "attestedBatch",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MethanationBatch.batch-has-attestation.CarbonChainAttestation",
+          "linkTypeRid": "ri.MethanationBatch.batch-requires-attestation.CarbonChainAttestation",
           "objectTypeApiName": "MethanationBatch",
           "status": "ACTIVE"
         }
@@ -1164,8 +1300,8 @@
         "aliases": [],
         "apiName": "CarbonChainAttestation",
         "datasources": [],
-        "description": "A religious-corp attestation record that must exist before a batch may be recorded as e-methane, verifying the full carbon provenance chain.",
-        "displayName": "Carbon Chain-of-Custody Attestation",
+        "description": "Signed attestation of carbon-chain-of-custody for a methanation batch, required before recording as e-methane.",
+        "displayName": "Carbon Chain Attestation",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1174,48 +1310,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "attestationId": {
+          "attestationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestationId",
-            "rid": "ri.CarbonChainAttestation.attestationId",
+            "displayName": "AttestationDigest",
+            "rid": "ri.CarbonChainAttestation.attestationDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "attestationStatus": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestationStatus",
-            "rid": "ri.CarbonChainAttestation.attestationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "attestedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "AttestedAt",
-            "rid": "ri.CarbonChainAttestation.attestedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "carbonSourceProvenance": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CarbonSourceProvenance",
-            "rid": "ri.CarbonChainAttestation.carbonSourceProvenance",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CarbonChainAttestation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1228,6 +1340,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.CarbonChainAttestation.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dacCo2Verified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "DacCo2Verified",
+            "rid": "ri.CarbonChainAttestation.dacCo2Verified",
             "status": {
               "type": "active"
             },
@@ -1282,24 +1406,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "greenHydrogenCertified": {
+          "greenH2Verified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "GreenHydrogenCertified",
-            "rid": "ri.CarbonChainAttestation.greenHydrogenCertified",
+            "displayName": "GreenH2Verified",
+            "rid": "ri.CarbonChainAttestation.greenH2Verified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "religiousCorpSignatory": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReligiousCorpSignatory",
-            "rid": "ri.CarbonChainAttestation.religiousCorpSignatory",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CarbonChainAttestation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CarbonChainAttestation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SignedAt",
+            "rid": "ri.CarbonChainAttestation.signedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signerIdentity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SignerIdentity",
+            "rid": "ri.CarbonChainAttestation.signerIdentity",
             "status": {
               "type": "active"
             },
@@ -1340,7 +1500,7 @@
     "EnergySubstrateGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1349,12 +1509,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "gate",
-          "cardinality": "ONE",
-          "displayName": "gate",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SabatierReactor.reactor-gated-by-substrate.EnergySubstrateGate",
-          "objectTypeApiName": "SabatierReactor",
+          "apiName": "admittedBatches",
+          "cardinality": "MANY",
+          "displayName": "admittedBatches",
+          "linkTypeRid": "ri.EnergySubstrateGate.gate-admits-batch.MethanationBatch",
+          "objectTypeApiName": "MethanationBatch",
           "status": "ACTIVE"
         }
       ],
@@ -1362,8 +1521,8 @@
         "aliases": [],
         "apiName": "EnergySubstrateGate",
         "datasources": [],
-        "description": "A governance gate record derived from the energy-substrate D-gate lineage (ADR-2605263500) that authorizes SNG actor promotion and operation.",
-        "displayName": "Energy Substrate D-Gate",
+        "description": "D-gate control point governing energy-substrate admission for Sabatier methanation operations.",
+        "displayName": "Energy Substrate Gate",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1372,12 +1531,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authorizedActorTier": {
+          "admissionMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthorizedActorTier",
-            "rid": "ri.EnergySubstrateGate.authorizedActorTier",
+            "displayName": "AdmissionMode",
+            "rid": "ri.EnergySubstrateGate.admissionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EnergySubstrateGate.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1432,12 +1603,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateIdentifier": {
+          "gateCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GateIdentifier",
-            "rid": "ri.EnergySubstrateGate.gateIdentifier",
+            "displayName": "GateCode",
+            "rid": "ri.EnergySubstrateGate.gateCode",
             "status": {
               "type": "active"
             },
@@ -1456,36 +1627,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isGateOpen": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsGateOpen",
-            "rid": "ri.EnergySubstrateGate.isGateOpen",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lineageOrigin": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LineageOrigin",
-            "rid": "ri.EnergySubstrateGate.lineageOrigin",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "openedAt": {
+          "lastEvaluatedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "OpenedAt",
-            "rid": "ri.EnergySubstrateGate.openedAt",
+            "displayName": "LastEvaluatedAt",
+            "rid": "ri.EnergySubstrateGate.lastEvaluatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EnergySubstrateGate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EnergySubstrateGate.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1526,7 +1697,7 @@
     "GovernorDirective": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1535,11 +1706,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "directives",
+          "apiName": "directedReactors",
           "cardinality": "MANY",
-          "displayName": "directives",
-          "linkTypeRid": "ri.GovernorDirective.governor-directs-batch.MethanationBatch",
-          "objectTypeApiName": "MethanationBatch",
+          "displayName": "directedReactors",
+          "linkTypeRid": "ri.GovernorDirective.governor-directs-reactor.SabatierReactor",
+          "objectTypeApiName": "SabatierReactor",
           "status": "ACTIVE"
         }
       ],
@@ -1547,7 +1718,7 @@
         "aliases": [],
         "apiName": "GovernorDirective",
         "datasources": [],
-        "description": "A governance directive issued by the governor.kotoba module to control SNG organism behavior, including batch authorization and attestation enforcement.",
+        "description": "Directive issued by the governor organism to control reactor or batch behavior.",
         "displayName": "Governor Directive",
         "icon": {
           "color": "#2D72D2",
@@ -1557,6 +1728,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernorDirective.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1605,18 +1788,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enforcementScope": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EnforcementScope",
-            "rid": "ri.GovernorDirective.enforcementScope",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "entityId": {
             "dataType": {
               "type": "string"
@@ -1653,12 +1824,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnforced": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsEnforced",
-            "rid": "ri.GovernorDirective.isEnforced",
+            "displayName": "IsActive",
+            "rid": "ri.GovernorDirective.isActive",
             "status": {
               "type": "active"
             },
@@ -1671,6 +1842,30 @@
             },
             "displayName": "IssuedAt",
             "rid": "ri.GovernorDirective.issuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernorDirective.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernorDirective.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1711,7 +1906,7 @@
     "MethanationBatch": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1720,36 +1915,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "attestations",
-          "cardinality": "MANY",
-          "displayName": "attestations",
-          "linkTypeRid": "ri.MethanationBatch.batch-has-attestation.CarbonChainAttestation",
-          "objectTypeApiName": "CarbonChainAttestation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "batches",
-          "cardinality": "MANY",
-          "displayName": "batches",
-          "linkTypeRid": "ri.MethanationBatch.batch-runs-on-reactor.SabatierReactor",
+          "apiName": "processingReactor",
+          "cardinality": "ONE",
+          "displayName": "processingReactor",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SabatierReactor.reactor-processes-batch.MethanationBatch",
           "objectTypeApiName": "SabatierReactor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "phases",
+          "apiName": "requiredAttestations",
           "cardinality": "MANY",
-          "displayName": "phases",
+          "displayName": "requiredAttestations",
+          "linkTypeRid": "ri.MethanationBatch.batch-requires-attestation.CarbonChainAttestation",
+          "objectTypeApiName": "CarbonChainAttestation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "containedPhases",
+          "cardinality": "MANY",
+          "displayName": "containedPhases",
           "linkTypeRid": "ri.MethanationBatch.batch-contains-phase.SynthesisPhase",
           "objectTypeApiName": "SynthesisPhase",
           "status": "ACTIVE"
         },
         {
-          "apiName": "batch",
+          "apiName": "admittingGate",
           "cardinality": "ONE",
-          "displayName": "batch",
+          "displayName": "admittingGate",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GovernorDirective.governor-directs-batch.MethanationBatch",
-          "objectTypeApiName": "GovernorDirective",
+          "linkTypeRid": "ri.EnergySubstrateGate.gate-admits-batch.MethanationBatch",
+          "objectTypeApiName": "EnergySubstrateGate",
           "status": "ACTIVE"
         }
       ],
@@ -1757,7 +1953,7 @@
         "aliases": [],
         "apiName": "MethanationBatch",
         "datasources": [],
-        "description": "A single Sabatier methanation batch record tracking the conversion of green-H₂ and DAC-CO₂ into e-methane over Ni/γ-Al₂O₃ catalyst at 250–400 °C.",
+        "description": "A single production batch of e-methane via Sabatier reaction (CO₂ + 4H₂ → CH₄ + 2H₂O).",
         "displayName": "Methanation Batch",
         "icon": {
           "color": "#2D72D2",
@@ -1779,12 +1975,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "co2MassKg": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MethanationBatch.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ch4OutputKg": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "Co2MassKg",
-            "rid": "ri.MethanationBatch.co2MassKg",
+            "displayName": "Ch4OutputKg",
+            "rid": "ri.MethanationBatch.ch4OutputKg",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "co2InputKg": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Co2InputKg",
+            "rid": "ri.MethanationBatch.co2InputKg",
             "status": {
               "type": "active"
             },
@@ -1839,18 +2059,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "exothermicDeltaH": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ExothermicDeltaH",
-            "rid": "ri.MethanationBatch.exothermicDeltaH",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1863,36 +2071,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hydrogenMassKg": {
+          "h2InputKg": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "HydrogenMassKg",
-            "rid": "ri.MethanationBatch.hydrogenMassKg",
+            "displayName": "H2InputKg",
+            "rid": "ri.MethanationBatch.h2InputKg",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isBatchComplete": {
+          "initiatedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsBatchComplete",
-            "rid": "ri.MethanationBatch.isBatchComplete",
+            "displayName": "InitiatedAt",
+            "rid": "ri.MethanationBatch.initiatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reactorTemperatureCelsius": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ReactorTemperatureCelsius",
-            "rid": "ri.MethanationBatch.reactorTemperatureCelsius",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MethanationBatch.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MethanationBatch.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.MethanationBatch.status",
             "status": {
               "type": "active"
             },
@@ -1933,7 +2165,7 @@
     "SabatierReactor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1942,20 +2174,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "reactor",
-          "cardinality": "ONE",
-          "displayName": "reactor",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MethanationBatch.batch-runs-on-reactor.SabatierReactor",
+          "apiName": "processedBatches",
+          "cardinality": "MANY",
+          "displayName": "processedBatches",
+          "linkTypeRid": "ri.SabatierReactor.reactor-processes-batch.MethanationBatch",
           "objectTypeApiName": "MethanationBatch",
           "status": "ACTIVE"
         },
         {
-          "apiName": "reactors",
-          "cardinality": "MANY",
-          "displayName": "reactors",
-          "linkTypeRid": "ri.SabatierReactor.reactor-gated-by-substrate.EnergySubstrateGate",
-          "objectTypeApiName": "EnergySubstrateGate",
+          "apiName": "directingDirective",
+          "cardinality": "ONE",
+          "displayName": "directingDirective",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GovernorDirective.governor-directs-reactor.SabatierReactor",
+          "objectTypeApiName": "GovernorDirective",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sng-methanation-organism-to-repository-anchor.SabatierReactor",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sng-methanation-organism-to-canonical-parent.SabatierReactor",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1963,8 +2213,8 @@
         "aliases": [],
         "apiName": "SabatierReactor",
         "datasources": [],
-        "description": "A physical Ni/γ-Al₂O₃ catalytic reactor unit used for Sabatier methanation, tracked as a managed asset within the SNG organism.",
-        "displayName": "Sabatier Reactor Unit",
+        "description": "Ni/γ-Al₂O₃ catalytic reactor unit operating at 250–400 °C for CO₂ methanation.",
+        "displayName": "Sabatier Reactor",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1973,12 +2223,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "catalystType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CatalystType",
-            "rid": "ri.SabatierReactor.catalystType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SabatierReactor.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "catalystMassKg": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CatalystMassKg",
+            "rid": "ri.SabatierReactor.catalystMassKg",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "commissionedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CommissionedAt",
+            "rid": "ri.SabatierReactor.commissionedAt",
             "status": {
               "type": "active"
             },
@@ -2045,36 +2319,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOperational": {
+          "isCommissioned": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOperational",
-            "rid": "ri.SabatierReactor.isOperational",
+            "displayName": "IsCommissioned",
+            "rid": "ri.SabatierReactor.isCommissioned",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastCalibrationAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastCalibrationAt",
-            "rid": "ri.SabatierReactor.lastCalibrationAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SabatierReactor.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "operatingHours": {
+          "operatingTemperatureCelsius": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "OperatingHours",
-            "rid": "ri.SabatierReactor.operatingHours",
+            "displayName": "OperatingTemperatureCelsius",
+            "rid": "ri.SabatierReactor.operatingTemperatureCelsius",
             "status": {
               "type": "active"
             },
@@ -2087,6 +2361,18 @@
             },
             "displayName": "ReactorDesignation",
             "rid": "ri.SabatierReactor.reactorDesignation",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SabatierReactor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2127,7 +2413,7 @@
     "SynthesisPhase": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2136,9 +2422,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "batch",
+          "apiName": "containingBatch",
           "cardinality": "ONE",
-          "displayName": "batch",
+          "displayName": "containingBatch",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.MethanationBatch.batch-contains-phase.SynthesisPhase",
           "objectTypeApiName": "MethanationBatch",
@@ -2149,7 +2435,7 @@
         "aliases": [],
         "apiName": "SynthesisPhase",
         "datasources": [],
-        "description": "A discrete phase within the SNG synthesis pipeline, tracked via the phase.kotoba module, representing a stage in the closed-loop methanation process.",
+        "description": "A discrete phase within the methanation synthesis pipeline, tracked through activation and completion.",
         "displayName": "Synthesis Phase",
         "icon": {
           "color": "#2D72D2",
@@ -2159,6 +2445,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.SynthesisPhase.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SynthesisPhase.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2231,12 +2541,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPhaseActive": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPhaseActive",
-            "rid": "ri.SynthesisPhase.isPhaseActive",
+            "displayName": "IsActive",
+            "rid": "ri.SynthesisPhase.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SynthesisPhase.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2267,12 +2589,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.SynthesisPhase.startedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SynthesisPhase.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2309,54 +2631,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sngMethanationOrganismGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "sngMethanationOrganismGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sng-methanation-organism-to-repository-anchor.SabatierReactor",
+          "objectTypeApiName": "SabatierReactor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sngMethanationOrganismDomainItems",
+          "cardinality": "MANY",
+          "displayName": "sngMethanationOrganismDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sng-methanation-organism-to-canonical-parent.SabatierReactor",
+          "objectTypeApiName": "SabatierReactor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSng",
-    "description": "Closed-loop synthetic-methane manufacturing ontology governing carbon-chain-of-custody attestation for Sabatier methanation batches (CO₂ + 4 H₂ → CH₄ + 2 H₂O) per ADR-2605265900.",
+    "description": "Closed-loop synthetic-methane manufacturing ontology governing Sabatier reactor batches, carbon-chain attestation, and governor directives for e-methane production.",
     "displayName": "Sabatier SNG Methanation Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sng-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SabatierReactor } from './SabatierReactor.js';
+import type { MethanationBatch } from './MethanationBatch.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,37 @@ import type {
 
 export namespace EnergySubstrateGate {
   export type PropertyKeys =
-    | 'authorizedActorTier'
+    | 'admissionMode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gateIdentifier'
+    | 'gateCode'
     | 'governanceStatus'
-    | 'isGateOpen'
-    | 'lineageOrigin'
-    | 'openedAt'
+    | 'lastEvaluatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gate: $SingleLinkAccessor<SabatierReactor>;
+    readonly admittedBatches: MethanationBatch.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthorizedActorTier'
+     *   display name: 'AdmissionMode'
      */
-    readonly authorizedActorTier: $PropType['string'] | undefined;
+    readonly admissionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +75,9 @@ export namespace EnergySubstrateGate {
     /**
      *   property status: active
      *
-     *   display name: 'GateIdentifier'
+     *   display name: 'GateCode'
      */
-    readonly gateIdentifier: $PropType['string'] | undefined;
+    readonly gateCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +87,21 @@ export namespace EnergySubstrateGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsGateOpen'
+     *   display name: 'LastEvaluatedAt'
      */
-    readonly isGateOpen: $PropType['boolean'] | undefined;
+    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineageOrigin'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lineageOrigin: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OpenedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly openedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +144,8 @@ export interface EnergySubstrateGate extends $ObjectTypeDefinition {
     strictProps: EnergySubstrateGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EnergySubstrateGate';
-    description: 'A governance gate record derived from the energy-substrate D-gate lineage (ADR-2605263500) that authorizes SNG actor promotion and operation.';
-    displayName: 'Energy Substrate D-Gate';
+    description: 'D-gate control point governing energy-substrate admission for Sabatier methanation operations.';
+    displayName: 'Energy Substrate Gate';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +153,13 @@ export interface EnergySubstrateGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gate: $ObjectMetadata.Link<SabatierReactor, false>;
+      admittedBatches: $ObjectMetadata.Link<MethanationBatch, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +168,15 @@ export interface EnergySubstrateGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthorizedActorTier'
+       *   display name: 'AdmissionMode'
        */
-      authorizedActorTier: $PropertyDef<'string', 'nullable', 'single'>;
+      admissionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +204,9 @@ export interface EnergySubstrateGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateIdentifier'
+       *   display name: 'GateCode'
        */
-      gateIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      gateCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +216,21 @@ export interface EnergySubstrateGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGateOpen'
+       *   display name: 'LastEvaluatedAt'
        */
-      isGateOpen: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineageOrigin'
+       *   display name: 'OntologyVerificationState'
        */
-      lineageOrigin: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OpenedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

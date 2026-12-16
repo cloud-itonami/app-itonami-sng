@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.sngsabatiermethanation.ontology
+(ontology cloud.itonami.sngmethanationorganism.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-sng")
-  (:iri-base "https://itonami.cloud/ns/sng-sabatier-methanation#")
+  (:iri-base "https://itonami.cloud/ns/sng-methanation-organism#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :sng-sabatier-methanation/MethanationBatch
+  (class :sng-methanation-organism/SabatierReactor
     (:extends [:kotoba/Resource])
-    (:implements [:sng-sabatier-methanation/DomainGovernedArtifact])
-    (:primary-key :sng-sabatier-methanation/entityId)
-    (:required [:sng-sabatier-methanation/entityId :sng-sabatier-methanation/batchCode :sng-sabatier-methanation/hydrogenMassKg :sng-sabatier-methanation/co2MassKg :sng-sabatier-methanation/reactorTemperatureCelsius :sng-sabatier-methanation/exothermicDeltaH :sng-sabatier-methanation/isBatchComplete])
-    (:invariant "hydrogenMassKg must be approximately 0.5 kg per kg SNG and co2MassKg must be approximately 2.75 kg per kg SNG within tolerance bounds")
-    (:meaning "Invariant enforcer for the CO₂ + 4 H₂ → CH₄ + 2 H₂O reaction mass balance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sng-methanation-organism/entityId)
+    (:required [:sng-methanation-organism/entityId :sng-methanation-organism/reactorDesignation :sng-methanation-organism/catalystMassKg :sng-methanation-organism/operatingTemperatureCelsius :sng-methanation-organism/isCommissioned :sng-methanation-organism/commissionedAt])
+    (:invariant "A SabatierReactorOrganism must hold a valid EnergySubstrateGate admission before processing any MethanationBatch.")
+    (:meaning "governed-actor"))
 
-  (class :sng-sabatier-methanation/CarbonChainAttestation
+  (class :sng-methanation-organism/MethanationBatch
     (:extends [:kotoba/Resource])
-    (:implements [:sng-sabatier-methanation/DomainGovernedArtifact])
-    (:primary-key :sng-sabatier-methanation/entityId)
-    (:required [:sng-sabatier-methanation/entityId :sng-sabatier-methanation/attestationId :sng-sabatier-methanation/carbonSourceProvenance :sng-sabatier-methanation/greenHydrogenCertified :sng-sabatier-methanation/religiousCorpSignatory :sng-sabatier-methanation/attestedAt :sng-sabatier-methanation/attestationStatus])
-    (:invariant "A MethanationBatch cannot be recorded as e-methane unless a CarbonChainAttestation with attestationStatus=approved exists and is linked")
-    (:meaning "Governance invariant ensuring full carbon provenance tracking from DAC capture to e-methane output"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sng-methanation-organism/entityId)
+    (:required [:sng-methanation-organism/entityId :sng-methanation-organism/batchCode :sng-methanation-organism/co2InputKg :sng-methanation-organism/h2InputKg :sng-methanation-organism/ch4OutputKg :sng-methanation-organism/status :sng-methanation-organism/initiatedAt])
+    (:invariant "A MethanationBatch cannot be recorded as e-methane without a signed CarbonChainAttestation where both greenH2Verified and dacCo2Verified are")
+    (:meaning "attestation-boundary"))
 
-  (class :sng-sabatier-methanation/SabatierReactor
+  (class :sng-methanation-organism/CarbonChainAttestation
     (:extends [:kotoba/Resource])
-    (:implements [:sng-sabatier-methanation/DomainGovernedArtifact])
-    (:primary-key :sng-sabatier-methanation/entityId)
-    (:required [:sng-sabatier-methanation/entityId :sng-sabatier-methanation/reactorDesignation :sng-sabatier-methanation/catalystType :sng-sabatier-methanation/operatingHours :sng-sabatier-methanation/isOperational :sng-sabatier-methanation/lastCalibrationAt])
-    (:invariant "reactorTemperatureCelsius must remain within 250–400 °C to maintain Ni/γ-Al₂O₃ catalyst integrity and prevent thermal runaway")
-    (:meaning "Safety invariant constraining reactor operating temperature within the exothermic methanation range"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sng-methanation-organism/entityId)
+    (:required [:sng-methanation-organism/entityId :sng-methanation-organism/attestationDigest :sng-methanation-organism/greenH2Verified :sng-methanation-organism/dacCo2Verified :sng-methanation-organism/signedAt :sng-methanation-organism/signerIdentity])
+    (:invariant "A GovernorDirective of type HALT must immediately suspend all active MethanationBatch processing on the targeted SabatierReactor.")
+    (:meaning "control-plane"))
 
-  (class :sng-sabatier-methanation/EnergySubstrateGate
+  (class :sng-methanation-organism/GovernorDirective
     (:extends [:kotoba/Resource])
-    (:implements [:sng-sabatier-methanation/DomainGovernedArtifact])
-    (:primary-key :sng-sabatier-methanation/entityId)
-    (:required [:sng-sabatier-methanation/entityId :sng-sabatier-methanation/gateIdentifier :sng-sabatier-methanation/lineageOrigin :sng-sabatier-methanation/isGateOpen :sng-sabatier-methanation/authorizedActorTier :sng-sabatier-methanation/openedAt])
-    (:invariant "Every EnergySubstrateGate must have a lineageOrigin that resolves to the energy-substrate D-gate 2605263500 or a valid sub-ADR derivation")
-    (:meaning "Provenance invariant ensuring EnergySubstrateGate lineage traces back to ADR-2605263500"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sng-methanation-organism/entityId)
+    (:required [:sng-methanation-organism/entityId :sng-methanation-organism/directiveCode :sng-methanation-organism/directiveType :sng-methanation-organism/issuedAt :sng-methanation-organism/isActive])
+    (:invariant "A SynthesisPhase must transition through activatedAt → completedAt in strict phaseOrder sequence; no phase may be activated before its prede")
+    (:meaning "phase-state-machine"))
 
-  (class :sng-sabatier-methanation/SynthesisPhase
+  (class :sng-methanation-organism/SynthesisPhase
     (:extends [:kotoba/Resource])
-    (:implements [:sng-sabatier-methanation/DomainGovernedArtifact])
-    (:primary-key :sng-sabatier-methanation/entityId)
-    (:required [:sng-sabatier-methanation/entityId :sng-sabatier-methanation/phaseName :sng-sabatier-methanation/phaseOrder :sng-sabatier-methanation/isPhaseActive :sng-sabatier-methanation/startedAt :sng-sabatier-methanation/completedAt])
-    (:invariant "No SynthesisPhase with phaseOrder=N may be activated unless all phases with phaseOrder < N have completedAt set")
-    (:meaning "Pipeline invariant enforcing ordered execution of synthesis phases within a batch"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sng-methanation-organism/entityId)
+    (:required [:sng-methanation-organism/entityId :sng-methanation-organism/phaseName :sng-methanation-organism/phaseOrder :sng-methanation-organism/isActive :sng-methanation-organism/activatedAt :sng-methanation-organism/completedAt])
+    (:invariant "An EnergySubstrateGate with admissionMode VALIDATE_ONLY must never produce a MethanationBatch; only VALIDATE_AND_EXECUTE mode permits batch")
+    (:meaning "admission-gate"))
 
-  (class :sng-sabatier-methanation/GovernorDirective
+  (class :sng-methanation-organism/EnergySubstrateGate
     (:extends [:kotoba/Resource])
-    (:implements [:sng-sabatier-methanation/DomainGovernedArtifact])
-    (:primary-key :sng-sabatier-methanation/entityId)
-    (:required [:sng-sabatier-methanation/entityId :sng-sabatier-methanation/directiveCode :sng-sabatier-methanation/directiveType :sng-sabatier-methanation/isEnforced :sng-sabatier-methanation/issuedAt :sng-sabatier-methanation/enforcementScope])
-    (:invariant "A GovernorDirective with enforcementScope=batch-specific must reference exactly one MethanationBatch; organism-wide directives apply to all")
-    (:meaning "Governance invariant constraining the scope and validity of governor directives"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sng-methanation-organism/entityId)
+    (:required [:sng-methanation-organism/entityId :sng-methanation-organism/gateCode :sng-methanation-organism/admissionMode :sng-methanation-organism/lastEvaluatedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "D-gate control point governing energy-substrate admission for Sabatier methanation operations."))
 
-  (relation :sng-sabatier-methanation/batchHasAttestation
-    (:from :sng-sabatier-methanation/MethanationBatch)
-    (:to :sng-sabatier-methanation/CarbonChainAttestation)
-    (:foreign-key :sng-sabatier-methanation/entityId))
+  (relation :sng-methanation-organism/reactorProcessesBatch
+    (:from :sng-methanation-organism/SabatierReactor)
+    (:to :sng-methanation-organism/MethanationBatch)
+    (:foreign-key :sng-methanation-organism/entityId))
 
-  (relation :sng-sabatier-methanation/batchRunsOnReactor
-    (:from :sng-sabatier-methanation/MethanationBatch)
-    (:to :sng-sabatier-methanation/SabatierReactor)
-    (:foreign-key :sng-sabatier-methanation/entityId))
+  (relation :sng-methanation-organism/batchRequiresAttestation
+    (:from :sng-methanation-organism/MethanationBatch)
+    (:to :sng-methanation-organism/CarbonChainAttestation)
+    (:foreign-key :sng-methanation-organism/entityId))
 
-  (relation :sng-sabatier-methanation/reactorGatedBySubstrate
-    (:from :sng-sabatier-methanation/SabatierReactor)
-    (:to :sng-sabatier-methanation/EnergySubstrateGate)
-    (:foreign-key :sng-sabatier-methanation/entityId))
+  (relation :sng-methanation-organism/governorDirectsReactor
+    (:from :sng-methanation-organism/GovernorDirective)
+    (:to :sng-methanation-organism/SabatierReactor)
+    (:foreign-key :sng-methanation-organism/entityId))
 
-  (relation :sng-sabatier-methanation/batchContainsPhase
-    (:from :sng-sabatier-methanation/MethanationBatch)
-    (:to :sng-sabatier-methanation/SynthesisPhase)
-    (:foreign-key :sng-sabatier-methanation/entityId))
+  (relation :sng-methanation-organism/batchContainsPhase
+    (:from :sng-methanation-organism/MethanationBatch)
+    (:to :sng-methanation-organism/SynthesisPhase)
+    (:foreign-key :sng-methanation-organism/entityId))
 
-  (relation :sng-sabatier-methanation/governorDirectsBatch
-    (:from :sng-sabatier-methanation/GovernorDirective)
-    (:to :sng-sabatier-methanation/MethanationBatch)
-    (:foreign-key :sng-sabatier-methanation/entityId))
+  (relation :sng-methanation-organism/gateAdmitsBatch
+    (:from :sng-methanation-organism/EnergySubstrateGate)
+    (:to :sng-methanation-organism/MethanationBatch)
+    (:foreign-key :sng-methanation-organism/entityId))
 
-  (action :sng-sabatier-methanation/initiate-methanation-batch
-    (:target :sng-sabatier-methanation/MethanationBatch)
+  (cross-relation :sng-methanation-organism/sngMethanationOrganismToRepositoryAnchor
+    (:from :sng-methanation-organism/SabatierReactor)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :sng-methanation-organism/repositoryAnchorId))
+
+  (cross-relation :sng-methanation-organism/sngMethanationOrganismToCanonicalParent
+    (:from :sng-methanation-organism/SabatierReactor)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :sng-methanation-organism/canonicalTargetId))
+
+  (action :sng-methanation-organism/initiate-methanation-batch
+    (:target :sng-methanation-organism/MethanationBatch)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new methanation batch record with stoichiometric inputs calculated from target SNG mass, setting isBatchComplete to false and recording initiatedAt."))
+    (:meaning "Initiate a new Sabatier methanation batch with specified CO₂ and H₂ inputs."))
 
-  (action :sng-sabatier-methanation/sign-carbon-chain-attestation
-    (:target :sng-sabatier-methanation/CarbonChainAttestation)
+  (action :sng-methanation-organism/complete-methanation-batch
+    (:target :sng-methanation-organism/MethanationBatch)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a religious-corp attestation for a batch, verifying green-H₂ certification and DAC-CO₂ provenance, updating attestationStatus to approved and stamping attestedAt."))
+    (:meaning "Mark a methanation batch as completed and record CH₄ output."))
 
-  (action :sng-sabatier-methanation/activate-synthesis-phase
-    (:target :sng-sabatier-methanation/SynthesisPhase)
+  (action :sng-methanation-organism/decommission-reactor
+    (:target :sng-methanation-organism/SabatierReactor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a synthesis phase to active state, setting isPhaseActive to true and recording startedAt, enforcing phaseOrder sequencing."))
+    (:meaning "Decommission a Sabatier reactor unit and revoke its production eligibility."))
 
-  (action :sng-sabatier-methanation/decommission-reactor
-    (:target :sng-sabatier-methanation/SabatierReactor)
+  (action :sng-methanation-organism/issue-governor-directive
+    (:target :sng-methanation-organism/GovernorDirective)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a Sabatier reactor as non-operational, setting isOperational to false, and requires an open EnergySubstrateGate to be verified before decommissioning."))
+    (:meaning "Issue a governor directive to control reactor or batch behavior."))
 
-  (action :sng-sabatier-methanation/issue-governor-directive
-    (:target :sng-sabatier-methanation/GovernorDirective)
+  (action :sng-methanation-organism/sign-carbon-chain-attestation
+    (:target :sng-methanation-organism/CarbonChainAttestation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new governor directive of the specified type and enforcement scope, setting isEnforced to true and recording issuedAt."))
+    (:meaning "Sign and finalize a carbon-chain-of-custody attestation for a batch."))
 
-  (action :sng-sabatier-methanation/complete-methanation-batch
-    (:target :sng-sabatier-methanation/MethanationBatch)
+  (action :sng-methanation-organism/activate-synthesis-phase
+    (:target :sng-methanation-organism/SynthesisPhase)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a batch as complete by setting isBatchComplete to true, requiring all linked SynthesisPhases to be completed and a signed CarbonChainAttestation to exist."))
+    (:meaning "Activate a synthesis phase within the methanation pipeline."))
 
 )

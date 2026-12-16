@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-sng" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-sng-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.sngsabatiermethanation" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.sngmethanationorganism" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiSng" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Sabatier SNG Methanation Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Closed-loop synthetic-methane manufacturing ontology governing carbon-chain-of-custody attestation for Sabatier methanation batches (CO₂ + 4 H₂ → CH₄ + 2 H₂O) per ADR-2605265900." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/sng-sabatier-methanation-osdk/1" as const;
+export const ONTOLOGY_SUMMARY = "Closed-loop synthetic-methane manufacturing ontology governing Sabatier reactor batches, carbon-chain attestation, and governor directives for e-methane production." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "sngMethanationOrganismToRepositoryAnchor",
+    "fromObject": "SabatierReactor",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "sngMethanationOrganismToCanonicalParent",
+    "fromObject": "SabatierReactor",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
+export const SDK_PACKAGE_NAME = "@itonami/sng-methanation-organism-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,24 +39,20 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
+  "SabatierReactor": "entityId",
   "MethanationBatch": "entityId",
   "CarbonChainAttestation": "entityId",
-  "SabatierReactor": "entityId",
-  "EnergySubstrateGate": "entityId",
+  "GovernorDirective": "entityId",
   "SynthesisPhase": "entityId",
-  "GovernorDirective": "entityId"
+  "EnergySubstrateGate": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "initiate-methanation-batch": {
     "objectType": "MethanationBatch",
     "primaryKey": "entityId"
   },
-  "sign-carbon-chain-attestation": {
-    "objectType": "CarbonChainAttestation",
-    "primaryKey": "entityId"
-  },
-  "activate-synthesis-phase": {
-    "objectType": "SynthesisPhase",
+  "complete-methanation-batch": {
+    "objectType": "MethanationBatch",
     "primaryKey": "entityId"
   },
   "decommission-reactor": {
@@ -45,8 +63,12 @@ export const ACTION_BINDINGS = {
     "objectType": "GovernorDirective",
     "primaryKey": "entityId"
   },
-  "complete-methanation-batch": {
-    "objectType": "MethanationBatch",
+  "sign-carbon-chain-attestation": {
+    "objectType": "CarbonChainAttestation",
+    "primaryKey": "entityId"
+  },
+  "activate-synthesis-phase": {
+    "objectType": "SynthesisPhase",
     "primaryKey": "entityId"
   }
 } as const;
