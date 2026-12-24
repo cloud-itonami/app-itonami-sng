@@ -6,11 +6,11 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:verification-state :hypothesis)
+  (:verification-state :confirmed)
   (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-sng")
   (:iri-base "https://itonami.cloud/ns/sng-methanation-organism#")
-  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba" "network-awai-apex/ontology/domains/robotics-factory-warehouse.kotoba"])
 
   (class :sng-methanation-organism/SabatierReactor
     (:extends [:kotoba/Resource])
@@ -24,7 +24,7 @@
   (class :sng-methanation-organism/MethanationBatch
     (:extends [:kotoba/Resource])
     (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
-    (:verification-state :hypothesis)
+    (:verification-state :confirmed)
     (:primary-key :sng-methanation-organism/entityId)
     (:required [:sng-methanation-organism/entityId :sng-methanation-organism/batchCode :sng-methanation-organism/co2InputKg :sng-methanation-organism/h2InputKg :sng-methanation-organism/ch4OutputKg :sng-methanation-organism/status :sng-methanation-organism/initiatedAt])
     (:invariant "A MethanationBatch cannot be recorded as e-methane without a signed CarbonChainAttestation where both greenH2Verified and dacCo2Verified are")
@@ -101,6 +101,12 @@
     (:from :sng-methanation-organism/SabatierReactor)
     (:target-ontology "itonami.oac.keisan.shushu")
     (:to :oac/SekaiShushuDomain)
+    (:foreign-key :sng-methanation-organism/canonicalTargetId))
+
+  (cross-relation :sng-methanation-organism/methanationBatchToSeisanLot
+    (:from :sng-methanation-organism/MethanationBatch)
+    (:target-ontology "network-awai-apex.robotics-factory-warehouse")
+    (:to :rfw/SeisanLot)
     (:foreign-key :sng-methanation-organism/canonicalTargetId))
 
   (action :sng-methanation-organism/initiate-methanation-batch

@@ -3,7 +3,7 @@
 
 - **Ontology RID**: `ri.ontology.main.ontology.cloud-itonami-app-itonami-sng-v1`
 - **Display Name**: Sabatier SNG Methanation Ontology
-- **Verification State**: `hypothesis`
+- **Verification State**: `confirmed` (MethanationBatch only; the other classes stay `hypothesis`)
 - **Canonical Interface**: `gov.DomainGovernedArtifact` (zero local interface duplication)
 - **Canonical Parent Target**: `oac.SekaiShushuDomain`
 - **Cross-Ontology Links (2)**: `sngMethanationOrganismToRepositoryAnchor` -> `gov.RepositoryAnchor`, `sngMethanationOrganismToCanonicalParent` -> `oac.SekaiShushuDomain`
